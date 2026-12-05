@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Outil créatrice — hash des réponses</title>
+  <style>
+    body { font-family: -apple-system, Segoe UI, Roboto, sans-serif; background: #1E2F4A; color: #fff; max-width: 640px; margin: 0 auto; padding: 20px; line-height: 1.5; }
+    h1 { color: #C9A227; font-family: Georgia, serif; }
+    label { display: block; font-weight: 700; margin: 16px 0 6px; }
+    select, input { width: 100%; font-size: 18px; padding: 12px; border-radius: 10px; border: 2px solid #C9A227; box-sizing: border-box; }
+    .res { background: #142034; border: 1px solid #C9A227; border-radius: 10px; padding: 14px; margin-top: 16px; word-break: break-all; font-family: monospace; font-size: 15px; }
+    .aide { color: #B8C2D3; font-size: 15px; }
+    button { font-size: 17px; padding: 10px 16px; border-radius: 10px; border: none; background: #C9A227; color: #142034; font-weight: 700; margin-top: 10px; cursor: pointer; }
+    code { background: #142034; padding: 1px 5px; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <h1>Outil de hash</h1>
+  <p class="aide">Page réservée à la créatrice. Elle calcule le hash d'une réponse avec le « sel » de <code>data.js</code>.
+  Recopie ensuite le hash dans <code>data.js</code> à la place de l'ancien. Rien n'est envoyé sur Internet.</p>
+
+  <label for="type">Type de réponse</label>
+  <select id="type">
+    <option value="telephone">Numéro de téléphone (machine 30) — seuls les chiffres comptent</option>
+    <option value="sequence">Séquence de boutons (machine 68) — ids séparés par des virgules</option>
+    <option value="reference">Référence du colis (machine 68) — lettres et chiffres seulement</option>
+    <option value="rapport">Rapport final — ids des réponses séparés par |</option>
+  </select>
+
+  <label for="valeur">Réponse</label>
+  <input id="valeur" autocomplete="off" spellcheck="false">
+  <p id="exemple" class="aide"></p>
+
+  <div class="res"><div class="aide">Valeur normalisée :</div><div id="norm">—</div></div>
+  <div class="res"><div class="aide">Hash à copier :</div><div id="hash">—</div></div>
+  <button id="copier">Copier le hash</button>
+
+  <h2 style="color:#C9A227;font-family:Georgia,serif;margin-top:36px">Vérifier data.js</h2>
+  <p class="aide">Ce bouton teste les réponses ci-dessous contre les hash présents dans data.js.</p>
+  <label for="test">Réponses à tester (une par ligne, format : type = réponse)</label>
+  <textarea id="test" rows="7" placeholder="telephone = 555-0000&#10;reference = X-0000" style="width:100%;font-size:16px;padding:10px;border-radius:10px;box-sizing:border-box"></textarea>
+  <button id="verifier">Vérifier</button>
+  <div id="verif" class="res">—</div>
+
+  <script src="data.js"></script>
+  <script src="sha256.js"></script>
+  <script>
+    var exemples = {
+      telephone: "Exemple : 555-0000",
+      sequence: "Exemple : JAUNE,BLANC,ROUGE,VERT,VIOLET,BLEU (ids des boutons dans data.js)",
+      reference: "Exemple : X-0000 (majuscules/minuscules, tirets et espaces ignorés)",
+      rapport: "Exemple : pam|toby|kevin|D1207|annuler (ids des options, dans l'ordre des questions)"
+    };
+    function maj() {
+      var t = document.getElementById("type").value, v = document.getElementById("valeur").value;
+      document.getElementById("exemple").textContent = exemples[t];
+      if (!v) { document.getElementById("norm").textContent = "—"; document.getElementById("hash").textContent = "—"; return; }
+      document.getElementById("norm").textContent = normaliseurs[t](v);
+      document.getElementById("hash").textContent = hashReponse(GAME.sel, t, v);
+    }
+    document.getElementById("type").onchange = maj;
+    document.getElementById("valeur").oninput = maj;
+    document.getElementById("copier").onclick = function () {
+      var h = document.getElementById("hash").textContent;
+      if (h !== "—" && navigator.clipboard) navigator.clipboard.writeText(h);
+    };
+    document.getElementById("verifier").onclick = function () {
+      var connus = [];
+      var m = GAME.machines;
+      Object.keys(m).forEach(function (k) {
+        (m[k].numeros || []).forEach(function (n) { connus.push({ h: n.hash, ou: "machine " + k + " → " + n.resultat }); });
+        if (m[k].hashSequence) connus.push({ h: m[k].hashSequence, ou: "machine " + k + " (séquence)" });
+        if (m[k].hashReference) connus.push({ h: m[k].hashReference, ou: "machine " + k + " (référence)" });
+      });
+      connus.push({ h: GAME.rapport.hash, ou: "rapport final" });
+      var lignes = document.getElementById("test").value.split("\n").filter(function (l) { return l.trim(); });
+      var out = lignes.map(function (l) {
+        var i = l.indexOf("="); var t = l.slice(0, i).trim(), v = l.slice(i + 1).trim();
+        if (!normaliseurs[t]) return "❓ type inconnu : " + l;
+        var h = hashReponse(GAME.sel, t, v);
+        var trouve = connus.filter(function (c) { return c.h === h; })[0];
+        return (trouve ? "✅ " : "❌ ") + l + (trouve ? "  →  " + trouve.ou : "  →  aucun hash correspondant");
+      });
+      document.getElementById("verif").innerHTML = "";
+      out.forEach(function (o) { var d = document.createElement("div"); d.textContent = o; document.getElementById("verif").appendChild(d); });
+    };
+    maj();
+  </script>
+</body>
+</html>

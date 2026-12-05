@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>The Office</title>
+  <meta name="theme-color" content="#1E2F4A">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="The Office">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+
+    <!-- ACCUEIL -->
+    <section id="ecran-accueil" class="ecran">
+      <div class="accueil">
+        <img class="accueil-logo" src="icons/icon-512.png" alt="">
+        <h1 id="titre-jeu">The Office</h1>
+        <p id="sous-titre-jeu" class="sous-titre"></p>
+        <div class="pile">
+          <button id="btn-reprendre" class="btn btn-or" hidden>Reprendre</button>
+          <button id="btn-nouvelle" class="btn btn-contour">Nouvelle partie</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- JEU -->
+    <section id="ecran-jeu" class="ecran" hidden>
+      <header class="barre">
+        <div id="chrono" class="chrono" role="timer" aria-live="off">90:00</div>
+        <div id="chrono-penalite" class="chrono-penalite" aria-hidden="true"></div>
+        <div class="barre-actions">
+          <button id="btn-pause" class="btn btn-petit btn-contour">⏸ Pause</button>
+          <button id="btn-penalite" class="btn btn-petit btn-danger">⚠ Pénalité</button>
+        </div>
+      </header>
+      <main id="vue" class="vue"></main>
+    </section>
+
+    <!-- FIN -->
+    <section id="ecran-fin" class="ecran" hidden>
+      <div class="fin">
+        <img class="fin-logo" src="icons/icon-512.png" alt="">
+        <h1 id="fin-titre">Enquête terminée</h1>
+        <dl id="fin-stats" class="stats"></dl>
+        <button id="btn-fin-accueil" class="btn btn-or">Accueil</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Fenêtre de confirmation -->
+  <div id="modal" class="voile" hidden>
+    <div class="boite" role="dialog" aria-modal="true">
+      <p id="modal-texte"></p>
+      <div class="boite-actions">
+        <button id="modal-non" class="btn btn-contour">Annuler</button>
+        <button id="modal-oui" class="btn btn-or">Oui</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Résultat / erreur -->
+  <div id="alerte" class="voile" hidden>
+    <div id="alerte-boite" class="boite alerte" role="alertdialog" aria-modal="true">
+      <div id="alerte-icone" class="alerte-icone"></div>
+      <p id="alerte-texte" class="alerte-texte"></p>
+      <p id="alerte-sous" class="alerte-sous"></p>
+      <button id="alerte-ok" class="btn btn-or">OK</button>
+    </div>
+  </div>
+
+  <!-- Pause -->
+  <div id="pause" class="voile voile-opaque" hidden>
+    <div class="pause">
+      <p id="pause-texte" class="pause-texte">Partie en pause</p>
+      <p id="pause-chrono" class="pause-chrono"></p>
+      <button id="btn-reprise" class="btn btn-or">▶ Reprendre</button>
+      <button id="btn-pause-accueil" class="btn btn-contour">Accueil</button>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="sha256.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
